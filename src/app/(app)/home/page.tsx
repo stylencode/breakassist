@@ -5,7 +5,9 @@ import { useAuth } from "@/components/auth-provider";
 import { LogSheet } from "@/components/log-sheet";
 import { Avatar, Button, ButtonLink, Card, Chip, DifficultyChip, FocusChip, Ring, Spinner, StepRow } from "@/components/ui";
 import { stepStateOf, useMoveProgress, usePracticeLogs, useProgramsByIds, usePublishedPrograms, useStepProgress, useSteps } from "@/lib/data";
-import { useDoc, toMillis } from "@/lib/hooks";
+import { useCollection, useDoc, toMillis } from "@/lib/hooks";
+import { where } from "firebase/firestore";
+import { ExplorePrograms, MoveOfTheDay, RecentSessions, StillLearning, WeekStrip } from "@/components/home-extras";
 import { computeStreak, countThisWeek } from "@/lib/progress";
 import { FOCUS_LABEL, type Move, type Program } from "@/lib/types";
 
@@ -20,6 +22,7 @@ export default function HomePage() {
   const [logOpen, setLogOpen] = useState(false);
   const assigned = useProgramsByIds(profile?.assignedProgramIds ?? []);
   const available = usePublishedPrograms();
+  const moves = useCollection<Move>("moves", [where("status", "==", "published")], "published-moves");
 
   const current = steps.data.find((s) => s.id === profile?.currentStepId) ?? steps.data.find((s) => progress.byStep.get(s.id)?.status !== "completed");
   const currentProgress = current ? progress.byStep.get(current.id) : undefined;
@@ -77,11 +80,15 @@ export default function HomePage() {
         </Card>
       )}
 
-      {program.data && <div className="mt-4 grid grid-cols-3 gap-2.5">
-        <Stat value={thisWeek} label="this week" />
-        <Stat value={`${stepsDone}/${steps.data.length}`} label="steps done" />
-        <Stat value={movesGot} label="moves learned" />
-      </div>}
+      {!loading && (
+        <div className="mt-4 grid grid-cols-3 gap-2.5">
+          <Stat value={thisWeek} label="sessions this week" />
+          <Stat value={program.data ? `${stepsDone}/${steps.data.length}` : logs.data.length} label={program.data ? "steps done" : "sessions total"} />
+          <Stat value={movesGot} label="moves learned" />
+        </div>
+      )}
+
+      {!loading && <WeekStrip logTimes={logTimes} />}
 
       {program.data && steps.data.length > 0 && (
         <section className="mt-6">
@@ -106,6 +113,19 @@ export default function HomePage() {
             })}
           </div>
         </section>
+      )}
+
+      {!loading && (
+        <>
+          <MoveOfTheDay moves={moves.data} status={moveProgress.byMove} />
+          <StillLearning moves={moves.data} status={moveProgress.byMove} />
+          <RecentSessions logs={logs.data} />
+          <ExplorePrograms
+            programs={available.data.filter((p) => p.id !== programId && !profile?.assignedProgramIds?.includes(p.id))}
+            title={program.data ? "More programs" : "Open programs"}
+          />
+          <div className="h-6" />
+        </>
       )}
 
       {logOpen && current && program.data && (

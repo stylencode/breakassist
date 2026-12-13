@@ -3,7 +3,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { signOut } from "firebase/auth";
 import { useAuth } from "@/components/auth-provider";
-import { Button, Spinner } from "@/components/ui";
+import { Button } from "@/components/ui";
+import { Splash } from "@/components/splash";
 import { auth } from "@/lib/firebase/client";
 import { isStaff } from "@/lib/types";
 
@@ -18,7 +19,7 @@ export function RequireUser({ staff, children }: { staff?: boolean; children: Re
     else if (staff && !isStaff(role)) router.replace("/home");
   }, [loading, user, role, staff, path, router]);
   if (!loading && user && !profile) return <SetupError message={error} />;
-  if (loading || !user || !profile || (staff && !isStaff(role))) return <Spinner className="min-h-dvh items-center" />;
+  if (loading || !user || !profile || (staff && !isStaff(role))) return <Splash />;
   return <>{children}</>;
 }
 

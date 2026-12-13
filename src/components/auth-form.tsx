@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { setPendingNickname, useAuth } from "@/components/auth-provider";
 import { Button, ErrorText, Input } from "@/components/ui";
+import { AppMark, Splash } from "@/components/splash";
 import { auth } from "@/lib/firebase/client";
 
 export function Wordmark({ className = "text-[48px]" }: { className?: string }) {
@@ -62,12 +63,7 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
 
   // Signed in but still setting up the account: show progress instead of a form that seems to do nothing.
   if (user && authLoading) {
-    return (
-      <main className="flex min-h-dvh flex-col items-center justify-center gap-3 px-5 text-center">
-        <Wordmark className="text-[40px]" />
-        <p className="text-[15px] text-muted">Signing you in…</p>
-      </main>
-    );
+    return <Splash message="Signing you in…" />;
   }
 
   async function google() {
@@ -111,9 +107,16 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
   const qs = next !== "/home" ? `?next=${encodeURIComponent(next)}` : "";
   return (
     <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-5 py-10">
-      <Wordmark />
-      <p className="mt-2 text-[15px]">Your breaking curriculum. Train, log, level up.</p>
-      <h1 className="mt-10 text-[26px] font-bold">{mode === "signin" ? "Welcome back" : "Create account"}</h1>
+      <div className="flex items-center gap-3">
+        <AppMark size={52} />
+        <Wordmark className="text-[40px]" />
+      </div>
+      <p className="mt-3 text-[15px]">Your breaking curriculum. Train, log, level up.</p>
+      <div className="relative mt-6 h-[150px] overflow-hidden rounded-[var(--radius-card)]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/cypher-hero.jpg" alt="Dancers in a cypher" className="absolute inset-0 size-full object-cover" />
+      </div>
+      <h1 className="mt-8 text-[26px] font-bold">{mode === "signin" ? "Welcome back" : "Create account"}</h1>
       <Button variant="outline" className="mt-5 h-[50px] w-full" onClick={google} loading={busy === "google"} type="button">
         <GoogleIcon /> Continue with Google
       </Button>
@@ -155,6 +158,7 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
           </span>
         )}
       </div>
+      <Link href="/welcome" className="mt-8 text-center text-[14px] text-muted underline">What is BreakAssist? Install the app</Link>
     </main>
   );
 }
