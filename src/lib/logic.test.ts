@@ -95,3 +95,16 @@ describe("youtubeEmbedUrl", () => {
     expect(youtubeEmbedUrl("https://example.com/x.gif")).toBeNull();
   });
 });
+
+import { readServiceAccount } from "./firebase/service-account";
+describe("readServiceAccount", () => {
+  const key = "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n";
+  it("accepts separate variables with escaped newlines", () => {
+    const sa = readServiceAccount({ FIREBASE_PROJECT_ID: "p", FIREBASE_CLIENT_EMAIL: "e", FIREBASE_PRIVATE_KEY: `"${key.replace(/\n/g, "\\n")}"` } as never);
+    expect(sa).toEqual({ projectId: "p", clientEmail: "e", privateKey: key });
+  });
+  it("accepts the whole JSON pasted into FIREBASE_PRIVATE_KEY", () => {
+    const json = JSON.stringify({ type: "service_account", project_id: "p2", client_email: "e2", private_key: key });
+    expect(readServiceAccount({ FIREBASE_PRIVATE_KEY: json } as never)).toEqual({ projectId: "p2", clientEmail: "e2", privateKey: key });
+  });
+});

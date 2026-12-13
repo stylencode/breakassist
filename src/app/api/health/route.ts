@@ -29,6 +29,7 @@ export async function GET() {
       FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID ?? null,
       FIREBASE_CLIENT_EMAIL_set: env("FIREBASE_CLIENT_EMAIL"),
       FIREBASE_PRIVATE_KEY_set: !!key.trim(),
+      FIREBASE_PRIVATE_KEY_is_whole_json: key.trim().startsWith("{"),
       FIREBASE_PRIVATE_KEY_has_begin_line: key.includes("BEGIN PRIVATE KEY"),
       FIREBASE_PRIVATE_KEY_has_escaped_newlines: key.includes("\\n"),
       FIREBASE_PRIVATE_KEY_has_real_newlines: key.includes("\n"),

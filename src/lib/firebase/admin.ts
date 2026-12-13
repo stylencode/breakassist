@@ -3,6 +3,7 @@ import { cert, getApp, getApps, initializeApp, type App } from "firebase-admin/a
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
+import { readServiceAccount } from "./service-account";
 
 function init(): App {
   if (getApps().length) return getApp();
@@ -14,12 +15,12 @@ function init(): App {
     process.env.FIREBASE_STORAGE_EMULATOR_HOST ??= "127.0.0.1:9199";
     return initializeApp({ projectId, storageBucket });
   }
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.trim().replace(/^"|"$/g, "").replace(/\\n/g, "\n");
-  if (!clientEmail || !privateKey) {
-    throw new Error("FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY must be set (see .env.example).");
+  const sa = readServiceAccount();
+  if (!sa.clientEmail || !sa.privateKey) {
+    throw new Error("FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY (or FIREBASE_SERVICE_ACCOUNT) must be set (see .env.example).");
   }
-  return initializeApp({ credential: cert({ projectId, clientEmail, privateKey }), projectId, storageBucket });
+  const pid = sa.projectId ?? projectId;
+  return initializeApp({ credential: cert({ projectId: pid, clientEmail: sa.clientEmail, privateKey: sa.privateKey }), projectId: pid, storageBucket });
 }
 
 export const adminApp = () => init();

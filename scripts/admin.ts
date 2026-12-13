@@ -4,6 +4,7 @@ import { cert, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
+import { readServiceAccount } from "../src/lib/firebase/service-account";
 
 for (const f of [".env.local", ".env"]) if (existsSync(f)) process.loadEnvFile(f);
 
@@ -17,8 +18,7 @@ if (usingEmulators) {
   process.env.FIREBASE_STORAGE_EMULATOR_HOST ??= "127.0.0.1:9199";
   initializeApp({ projectId, storageBucket });
 } else {
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  const { clientEmail, privateKey } = readServiceAccount();
   if (!clientEmail || !privateKey) {
     console.error("Set FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY in .env.local (see .env.example).");
     process.exit(1);
