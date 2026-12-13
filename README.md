@@ -42,14 +42,15 @@ Rules: `firestore.rules`, `storage.rules`. Privileged writes live in `src/app/ap
 1. Create a project at [console.firebase.google.com](https://console.firebase.google.com).
 2. **Authentication → Sign-in method:** enable **Email/Password** and **Google**. Under **Settings → Authorized domains**, add your Vercel domain(s).
 3. **Firestore Database:** create it in production mode (pick a region near your dancers).
-4. **Storage:** get started (default bucket).
+4. **Storage (optional):** needed only for avatar, program cover and move image uploads. New Storage buckets require the Blaze plan. Without it, move images load from their source URLs and uploads show an error.
 5. **Project settings → General → Your apps:** add a **Web app**. Copy its config into the `NEXT_PUBLIC_FIREBASE_*` variables.
 6. **Project settings → Service accounts → Generate new private key.** From the JSON, copy `project_id`, `client_email` and `private_key` into `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`. Keep the file out of git.
 7. Deploy the rules:
    ```bash
    npx firebase login
    npx firebase use --add          # pick your project
-   npm run deploy:rules
+   npm run deploy:rules            # Firestore rules
+   npm run deploy:storage-rules    # only once Storage is enabled
    ```
 
 ## Set up Vercel
