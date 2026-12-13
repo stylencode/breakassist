@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { Field, fieldCls, PageHeader } from "@/components/admin-ui";
 import { MovePicker } from "@/components/move-picker";
-import { VisibilityPicker } from "@/components/visibility-picker";
+import { AssignedPeople, VisibilitySwitch } from "@/components/visibility-picker";
 import { Button, Card, Chip, cx, Empty, ErrorText, Spinner } from "@/components/ui";
 import { useEditablePrograms } from "@/lib/admin-data";
 import { usePublishedPrograms, useSteps } from "@/lib/data";
@@ -163,10 +163,10 @@ export default function ProgramEditor() {
               </Field>
             </div>
             <Field label="Description"><textarea rows={4} className={fieldCls} value={draft.description} onChange={(e) => set("description", e.target.value)} /></Field>
-            <VisibilityPicker
+            <VisibilitySwitch
               visibility={draft.visibility ?? "everyone"}
-              visibleTo={draft.visibleTo ?? []}
-              onChange={(visibility, visibleTo) => setDraft((d) => d && { ...d, visibility, visibleTo })}
+              assignedCount={(draft.visibleTo ?? []).length}
+              onChange={(visibility) => set("visibility", visibility)}
               disabled={!canEdit}
             />
             {canEdit && (
@@ -205,6 +205,16 @@ export default function ProgramEditor() {
             </div>
           )}
         </Card>
+      </div>
+      <div className="mt-5">
+        <AssignedPeople
+          visibleTo={draft.visibleTo ?? []}
+          onChange={(ids) => set("visibleTo", ids)}
+          disabled={!canEdit}
+          dirty={dirty}
+          saving={saving}
+          onSave={() => save()}
+        />
       </div>
     </>
   );
