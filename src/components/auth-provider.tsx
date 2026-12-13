@@ -35,39 +35,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       setState((s) => ({ ...s, loading: true, user }));
+      let step = "contacting the server (/api/session)";
       let error: string | null = null;
+      let settled = false;
+      const finish = (next: Partial<AuthState>) => {
+        settled = true;
+        clearTimeout(watchdog);
+        setState({ loading: false, user, profile: null, role: "dancer", error: null, ...next });
+      };
+      // Never leave people on a spinner: after 20s, say which step is stuck.
+      const watchdog = setTimeout(() => {
+        if (!settled) finish({ error: error ?? `Signing in got stuck while ${step}.` });
+      }, 20000);
       try {
         const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("The server didn't answer in time.")), 12000));
         const res = await Promise.race([api<{ role: Role; refresh: boolean }>("/api/session", { nickname: pendingNickname }), timeout]);
         pendingNickname = undefined;
+        step = "refreshing your sign-in token";
         if (res.refresh) await user.getIdToken(true);
       } catch (e) {
         console.error("Session bootstrap failed", e);
-        error = (e as Error).message;
+        error = `Account setup failed: ${(e as Error).message}`;
       }
-      const claims = (await user.getIdTokenResult()).claims;
-      let role = (claims.role as Role) ?? "dancer";
-      // If Firestore never answers (e.g. the database wasn't created), stop spinning after 15s.
-      const stall = setTimeout(
-        () => setState((s) => (s.loading ? { ...s, loading: false, error: error ?? "Couldn't reach the database. Check that Firestore is created in the Firebase console." } : s)),
-        10000,
-      );
+      let role: Role = "dancer";
+      try {
+        step = "reading your sign-in token";
+        role = ((await user.getIdTokenResult()).claims.role as Role) ?? "dancer";
+      } catch (e) {
+        console.error(e);
+      }
+      step = "loading your profile from Firestore";
       unsubProfile.current = onSnapshot(
         doc(db, "users", user.uid),
         async (snap) => {
-          clearTimeout(stall);
           const profile = snap.exists() ? ({ uid: user.uid, ...snap.data() } as UserProfile) : null;
           // An admin changed this user's role: pick up the new claim.
           if (profile && profile.role !== role) {
-            const fresh = await user.getIdTokenResult(true);
-            role = (fresh.claims.role as Role) ?? "dancer";
+            try {
+              role = ((await user.getIdTokenResult(true)).claims.role as Role) ?? "dancer";
+            } catch (e) {
+              console.error(e);
+            }
           }
-          setState({ loading: false, user, profile, role, error: profile ? null : error ?? "Your account isn't set up yet." });
+          finish({ profile, role, error: profile ? null : error ?? "Your account isn't set up yet." });
         },
-        (e) => {
-          clearTimeout(stall);
-          setState({ loading: false, user, profile: null, role, error: error ?? e.message });
-        },
+        (e) => finish({ role, error: error ?? `Couldn't load your profile: ${e.message}` }),
       );
     });
   }, []);
