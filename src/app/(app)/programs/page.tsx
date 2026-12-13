@@ -5,6 +5,7 @@ import { Card, Chip, cx, DifficultyChip, Empty, ProgressBar, Spinner } from "@/c
 import { useAuth } from "@/components/auth-provider";
 import { useProgramsByIds, usePublishedPrograms, useStepProgress } from "@/lib/data";
 import type { Difficulty, Program } from "@/lib/types";
+import { programCover } from "@/lib/program-cover";
 
 const FILTERS: { label: string; match: (d: Difficulty) => boolean }[] = [
   { label: "All", match: () => true },
@@ -35,7 +36,8 @@ export default function ProgramsPage() {
         <Card className="overflow-hidden">
           <div className="relative h-[150px] bg-[#9a9a98]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {p.coverUrl && <img src={p.coverUrl} alt="" className="absolute inset-0 size-full object-cover" />}
+            {programCover(p) && <img src={programCover(p)!} alt="" className="absolute inset-0 size-full object-cover" />}
+            {programCover(p) && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />}
             <div className="absolute bottom-4 left-5 text-[32px] font-bold text-white">{p.title}</div>
           </div>
           <div className="p-4">

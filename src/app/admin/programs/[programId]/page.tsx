@@ -16,6 +16,7 @@ import { useEditablePrograms } from "@/lib/admin-data";
 import { usePublishedPrograms, useSteps } from "@/lib/data";
 import { db, storage } from "@/lib/firebase/client";
 import { formatDay, useCollection, useDoc } from "@/lib/hooks";
+import { programCover } from "@/lib/program-cover";
 import {
   DIFFICULTIES, DIFFICULTY_LABEL, DURATION_UNITS, FOCUS_LABEL, FOCUSES, UNLOCK_RULE_LABEL,
   type Move, type Program, type Step, type UnlockRule,
@@ -137,7 +138,7 @@ export default function ProgramEditor() {
           <div className="font-semibold">Details</div>
           <label className={cx("mt-4 flex h-[140px] items-center justify-center overflow-hidden rounded-[10px] bg-surface-2 text-[13px] text-muted", canEdit && "cursor-pointer")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {draft.coverUrl ? <img src={draft.coverUrl} alt="" className="size-full object-cover" /> : "Add cover image"}
+            {programCover(draft) ? <img src={programCover(draft)!} alt="" className="size-full object-cover" /> : "Add cover image"}
             {canEdit && <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && uploadCover(e.target.files[0])} />}
           </label>
           <fieldset disabled={!canEdit} className="mt-4 flex flex-col gap-3">

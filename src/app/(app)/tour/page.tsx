@@ -79,11 +79,16 @@ function Mini({ children, className }: { children: ReactNode; className?: string
   return <div className={cx("rounded-[14px] border border-border bg-surface", className)}>{children}</div>;
 }
 
-function ProgramMini({ title, steps, assigned }: { title: string; steps: number; assigned?: boolean }) {
+function ProgramMini({ title, steps, cover, pos, assigned }: { title: string; steps: number; cover: string; pos: string; assigned?: boolean }) {
   return (
     <Mini className="overflow-hidden">
-      <div className="flex h-[70px] items-end bg-[#9a9a98] px-3.5 pb-2.5 text-[22px] font-bold text-white">{title}</div>
-      <div className="flex flex-wrap gap-1.5 px-3 py-2.5">
+      <div className="relative flex h-[92px] items-end overflow-hidden bg-[#9a9a98] px-3.5 pb-2.5 text-[22px] font-bold text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={cover} alt="" className="absolute inset-0 size-full object-cover" style={{ objectPosition: pos }} />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+        <span className="relative">{title}</span>
+      </div>
+      <div className="flex flex-wrap gap-1.5 px-3 py-2">
         <Pill className="bg-success-soft text-success">Beginner</Pill>
         <Pill className="bg-surface-2">{steps} steps</Pill>
         {assigned && <Pill className="bg-fire-soft text-fire-text">From your coach</Pill>}
@@ -161,9 +166,9 @@ const SLIDES: { kicker: string; title: string; body: string; cta: string; panel:
     illo: (
       <>
         <div className="text-[11px] font-bold tracking-wide text-info">MY ASSIGNED PROGRAMS</div>
-        <ProgramMini title="Breaking 101" steps={6} assigned />
+        <ProgramMini title="Breaking 101" steps={6} cover="/images/programs/starter-101.jpg" pos="50% 22%" assigned />
         <div className="text-[11px] font-bold tracking-wide text-info">ALL AVAILABLE PROGRAMS</div>
-        <ProgramMini title="Breaking 201" steps={3} />
+        <ProgramMini title="Breaking 201" steps={3} cover="/images/programs/starter-201.jpg" pos="50% 42%" />
       </>
     ),
   },

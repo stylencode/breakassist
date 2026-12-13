@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { Card, Chip, cx, DifficultyChip, Dots } from "@/components/ui";
 import { formatDay, toMillis } from "@/lib/hooks";
 import { CONFIDENCE, type Move, type MoveStatus, type PracticeLog, type Program } from "@/lib/types";
+import { programCover } from "@/lib/program-cover";
 
 const DAY = 86_400_000;
 const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -156,7 +157,8 @@ export function ExplorePrograms({ programs, title = "Explore programs" }: { prog
             <Card className="w-[220px] overflow-hidden">
               <div className="relative h-[96px] bg-[#9a9a98]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {p.coverUrl && <img src={p.coverUrl} alt="" className="absolute inset-0 size-full object-cover" />}
+                {programCover(p) && <img src={programCover(p)!} alt="" className="absolute inset-0 size-full object-cover" />}
+            {programCover(p) && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />}
                 <div className="absolute bottom-2.5 left-3 right-3 truncate text-[20px] font-bold text-white">{p.title}</div>
               </div>
               <div className="flex items-center gap-2 p-3">

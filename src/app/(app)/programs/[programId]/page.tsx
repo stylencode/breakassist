@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import { stepStateOf, useStepProgress, useSteps } from "@/lib/data";
 import { formatDay, useDoc } from "@/lib/hooks";
 import { FOCUS_LABEL, type Program } from "@/lib/types";
+import { programCover } from "@/lib/program-cover";
 
 export default function ProgramPage() {
   const { programId } = useParams<{ programId: string }>();
@@ -55,7 +56,8 @@ export default function ProgramPage() {
     <div className="pb-10">
       <div className="relative h-[260px] bg-[#9a9a98]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {p.coverUrl && <img src={p.coverUrl} alt="" className="absolute inset-0 size-full object-cover" />}
+        {programCover(p) && <img src={programCover(p)!} alt="" className="absolute inset-0 size-full object-cover" />}
+            {programCover(p) && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />}
         <div className="absolute left-5 top-4"><BackButton href="/programs" /></div>
         <div className="absolute bottom-5 left-5 right-5">
           <h1 className="text-[40px] font-bold leading-none text-white">{p.title}</h1>
