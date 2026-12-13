@@ -73,16 +73,17 @@ export default function ProgramsPage() {
         <div className="mt-4"><Empty title="No programs yet">Your coach or an admin will publish programs here.</Empty></div>
       ) : (
         <>
-          {mine.length > 0 && (
-            <>
-              <h2 className="mt-6 text-[20px] font-bold">My assigned programs</h2>
-              <div className="mt-3 flex flex-col gap-4">{mine.map(card)}</div>
-            </>
+          <h2 className="mt-6 text-[20px] font-bold">My assigned programs</h2>
+          {mine.length > 0 ? (
+            <div className="mt-3 flex flex-col gap-4">{mine.map(card)}</div>
+          ) : (
+            <p className="mt-2 rounded-[12px] bg-surface-2 px-4 py-3 text-[14px] text-muted">Nothing assigned yet. Programs your coach picks for you will show up here.</p>
           )}
           {rest.length > 0 && (
             <>
-              {mine.length > 0 && <h2 className="mt-8 text-[20px] font-bold">All available programs</h2>}
-              <div className="mt-4 flex flex-col gap-4">{rest.map(card)}</div>
+              <h2 className="mt-8 text-[20px] font-bold">All available programs</h2>
+              <p className="mt-1 text-[14px] text-muted">Open to everyone. Start one on your own anytime.</p>
+              <div className="mt-3 flex flex-col gap-4">{rest.map(card)}</div>
             </>
           )}
         </>

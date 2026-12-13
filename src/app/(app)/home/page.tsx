@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { LogSheet } from "@/components/log-sheet";
 import { Avatar, Button, ButtonLink, Card, Chip, DifficultyChip, FocusChip, Ring, Spinner, StepRow } from "@/components/ui";
-import { stepStateOf, useMoveProgress, usePracticeLogs, useStepProgress, useSteps } from "@/lib/data";
+import { stepStateOf, useMoveProgress, usePracticeLogs, useProgramsByIds, usePublishedPrograms, useStepProgress, useSteps } from "@/lib/data";
 import { useDoc, toMillis } from "@/lib/hooks";
 import { computeStreak, countThisWeek } from "@/lib/progress";
 import { FOCUS_LABEL, type Move, type Program } from "@/lib/types";
@@ -18,6 +18,8 @@ export default function HomePage() {
   const logs = usePracticeLogs();
   const moveProgress = useMoveProgress();
   const [logOpen, setLogOpen] = useState(false);
+  const assigned = useProgramsByIds(profile?.assignedProgramIds ?? []);
+  const available = usePublishedPrograms();
 
   const current = steps.data.find((s) => s.id === profile?.currentStepId) ?? steps.data.find((s) => progress.byStep.get(s.id)?.status !== "completed");
   const currentProgress = current ? progress.byStep.get(current.id) : undefined;
@@ -48,14 +50,7 @@ export default function HomePage() {
       {loading ? (
         <Spinner />
       ) : !program.data || !current ? (
-        <Card className="mt-5 p-5">
-          <div className="text-[13px] font-bold uppercase tracking-wide">Start here</div>
-          <h2 className="mt-2 text-[26px] font-bold leading-tight">Pick your first program</h2>
-          <p className="mt-2 text-[15px] text-muted">
-            Programs walk you through breaking one step at a time. Log each practice session and the next step unlocks when you&apos;re ready.
-          </p>
-          <ButtonLink href="/programs" className="mt-5 w-full">I am ready to start</ButtonLink>
-        </Card>
+        <StartCard assigned={assigned.data} availableCount={available.data.filter((p) => !profile?.assignedProgramIds?.includes(p.id)).length} />
       ) : (
         <Card className="mt-5 p-5">
           {firstMove.data?.thumbnailUrl && (
@@ -82,11 +77,11 @@ export default function HomePage() {
         </Card>
       )}
 
-      <div className="mt-4 grid grid-cols-3 gap-2.5">
+      {program.data && <div className="mt-4 grid grid-cols-3 gap-2.5">
         <Stat value={thisWeek} label="this week" />
         <Stat value={`${stepsDone}/${steps.data.length}`} label="steps done" />
         <Stat value={movesGot} label="moves learned" />
-      </div>
+      </div>}
 
       {program.data && steps.data.length > 0 && (
         <section className="mt-6">
@@ -125,6 +120,44 @@ function Stat({ value, label }: { value: React.ReactNode; label: string }) {
     <Card className="px-4 py-3">
       <div className="text-[24px] font-bold leading-tight">{value}</div>
       <div className="text-[13px] text-muted">{label}</div>
+    </Card>
+  );
+}
+
+/** Shown before a dancer has a current program: what's assigned to them, or where to browse. */
+function StartCard({ assigned, availableCount }: { assigned: Program[]; availableCount: number }) {
+  if (assigned.length > 0) {
+    return (
+      <Card className="mt-5 p-5">
+        <div className="text-[13px] font-bold uppercase tracking-wide">Assigned to you</div>
+        <h2 className="mt-2 text-[26px] font-bold leading-tight">
+          {assigned.length === 1 ? "Your coach picked a program for you" : `Your coach picked ${assigned.length} programs for you`}
+        </h2>
+        <div className="mt-4 flex flex-col gap-2">
+          {assigned.map((p) => (
+            <Link key={p.id} href={`/programs/${p.id}`} className="flex items-center gap-3 rounded-[12px] bg-surface-2 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[17px] font-semibold">{p.title}</div>
+                <div className="text-[13px] text-muted">{p.stepCount ?? 0} steps · {p.durationNumber} {p.durationUnit}</div>
+              </div>
+              <DifficultyChip difficulty={p.difficulty} />
+            </Link>
+          ))}
+        </div>
+        <ButtonLink href={`/programs/${assigned[0].id}`} className="mt-5 w-full">Start {assigned.length === 1 ? assigned[0].title : "here"}</ButtonLink>
+      </Card>
+    );
+  }
+  return (
+    <Card className="mt-5 p-5">
+      <div className="text-[13px] font-bold uppercase tracking-wide">No program yet</div>
+      <h2 className="mt-2 text-[26px] font-bold leading-tight">Nothing assigned to you yet</h2>
+      <p className="mt-2 text-[15px] text-muted">
+        {availableCount > 0
+          ? `When your coach assigns a program, it shows up here. Meanwhile, ${availableCount === 1 ? "one program is" : `${availableCount} programs are`} open to everyone. You can start one on your own.`
+          : "When your coach assigns a program, it shows up here."}
+      </p>
+      {availableCount > 0 && <ButtonLink href="/programs" variant="secondary" className="mt-5 w-full">Browse open programs</ButtonLink>}
     </Card>
   );
 }
