@@ -166,9 +166,9 @@ const SLIDES: { kicker: string; title: string; body: string; cta: string; panel:
     illo: (
       <>
         <div className="text-[11px] font-bold tracking-wide text-info">MY ASSIGNED PROGRAMS</div>
-        <ProgramMini title="Breaking 101" steps={6} cover="/images/programs/starter-101.jpg" pos="50% 22%" assigned />
+        <ProgramMini title="Breaking 101" steps={6} cover="/images/programs/starter-101.jpg" pos="50% 25%" assigned />
         <div className="text-[11px] font-bold tracking-wide text-info">ALL AVAILABLE PROGRAMS</div>
-        <ProgramMini title="Breaking 201" steps={3} cover="/images/programs/starter-201.jpg" pos="50% 42%" />
+        <ProgramMini title="Breaking 201" steps={3} cover="/images/programs/starter-201.jpg" pos="50% 45%" />
       </>
     ),
   },
