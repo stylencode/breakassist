@@ -2,15 +2,20 @@
 import { Check, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useAuth } from "@/components/auth-provider";
 import { Card, Chip, cx, Dots, Spinner } from "@/components/ui";
 import { useMoveProgress } from "@/lib/data";
 import { useCollection } from "@/lib/hooks";
-import { MOVE_FAMILIES, type Move } from "@/lib/types";
+import { isStaff, MOVE_FAMILIES, type Move } from "@/lib/types";
 import { mediaKind } from "@/lib/youtube";
 
 
 export default function MovesPage() {
-  const moves = useCollection<Move>("moves", [], "all");
+  const { role } = useAuth();
+  const allMoves = useCollection<Move>("moves", [], "all");
+  // Dancers only see published moves in the library; staff see drafts too.
+  const visible = useMemo(() => (isStaff(role) ? allMoves.data : allMoves.data.filter((m) => m.status === "published")), [allMoves.data, role]);
+  const moves = { ...allMoves, data: visible };
   const progress = useMoveProgress();
   const [family, setFamily] = useState<string | null>(null);
   const [q, setQ] = useState("");

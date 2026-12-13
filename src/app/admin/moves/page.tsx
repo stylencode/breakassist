@@ -2,11 +2,13 @@
 import { Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { doc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { Banner, PageHeader, Table } from "@/components/admin-ui";
 import { Button, Chip, cx, Dots, ErrorText, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
+import { db } from "@/lib/firebase/client";
 import { useCollection } from "@/lib/hooks";
 import { MOVE_FAMILIES, type Move } from "@/lib/types";
 import { mediaKind } from "@/lib/youtube";
@@ -22,6 +24,9 @@ export default function AdminMoves() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [publishing, setPublishing] = useState(false);
+  const isAdmin = role === "admin";
 
   const counts = useMemo(() => {
     const c = new Map<string, number>();
@@ -36,6 +41,30 @@ export default function AdminMoves() {
     .filter((m) => !flaggedOnly || m.reviewNote)
     .filter((m) => !q || m.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => fam(a.family) - fam(b.family) || a.difficulty - b.difficulty || a.name.localeCompare(b.name));
+
+  const drafts = moves.data.filter((m) => m.status !== "published");
+  const toggle = (id: string) => setSelected((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const allListed = list.length > 0 && list.every((m) => selected.has(m.id));
+  const toggleAll = () => setSelected(allListed ? new Set() : new Set(list.map((m) => m.id)));
+
+  async function setStatus(ids: string[], status: "draft" | "published") {
+    if (!ids.length) return;
+    setPublishing(true);
+    setError("");
+    try {
+      for (let i = 0; i < ids.length; i += 400) {
+        const batch = writeBatch(db);
+        ids.slice(i, i + 400).forEach((id) => batch.update(doc(db, "moves", id), { status, updatedAt: serverTimestamp() }));
+        await batch.commit();
+      }
+      setNotice(`${ids.length} move${ids.length === 1 ? "" : "s"} ${status === "published" ? "published. Dancers can see them now." : "moved back to Draft and hidden from dancers."}`);
+      setSelected(new Set());
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setPublishing(false);
+    }
+  }
 
   async function importCsv(file: File) {
     setImporting(true);
@@ -56,7 +85,7 @@ export default function AdminMoves() {
     <>
       <PageHeader
         title="Moves"
-        subtitle="The move library every program step pulls from."
+        subtitle="The move library every program step pulls from. Dancers only see Published moves in their Moves tab."
         actions={
           <>
             {role === "admin" && (
@@ -64,6 +93,9 @@ export default function AdminMoves() {
                 <Button variant="secondary" onClick={() => fileRef.current?.click()} loading={importing}>Import CSV</Button>
                 <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={(e) => e.target.files?.[0] && importCsv(e.target.files[0])} />
               </>
+            )}
+            {isAdmin && drafts.length > 0 && (
+              <Button variant="secondary" loading={publishing && selected.size === 0} onClick={() => setStatus(drafts.map((m) => m.id), "published")}>Publish all {drafts.length} drafts</Button>
             )}
             <Button onClick={() => router.push("/admin/moves/new")}><Plus className="size-4" /> New move</Button>
           </>
@@ -85,15 +117,28 @@ export default function AdminMoves() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-9 rounded-[8px] border border-border bg-surface pl-9 pr-3 text-[14px] outline-none" />
         </div>
       </div>
+      {isAdmin && selected.size > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-[10px] border border-border bg-surface px-4 py-2.5 text-[14px]">
+          <span className="font-semibold">{selected.size} selected</span>
+          <Button className="ml-auto" loading={publishing} onClick={() => setStatus([...selected], "published")}>Publish</Button>
+          <Button variant="secondary" disabled={publishing} onClick={() => setStatus([...selected], "draft")}>Move to Draft</Button>
+          <Button variant="secondary" disabled={publishing} onClick={() => setSelected(new Set())}>Clear</Button>
+        </div>
+      )}
       {moves.loading ? (
         <Spinner />
       ) : moves.data.length === 0 ? (
         <Banner>No moves yet. {role === "admin" ? "Import moves-researched.csv, or run npm run seed:moves." : "Ask an admin to import the move library."}</Banner>
       ) : (
         <>
-          <Table head={["Move", "Family", "Difficulty", "Curriculum level", "Media", "Status", "Review"]}>
+          <Table head={[...(isAdmin ? [<input key="all" type="checkbox" aria-label="Select all shown" checked={allListed} onChange={toggleAll} className="size-4 accent-[var(--color-accent)]" />] : []), "Move", "Family", "Difficulty", "Curriculum level", "Media", "Status", "Review"]}>
             {list.map((m) => (
               <tr key={m.id} className="cursor-pointer hover:bg-bg" onClick={() => router.push(`/admin/moves/${m.id}`)}>
+                {isAdmin && (
+                  <td className="w-10 px-4 py-2.5" onClick={(e) => e.stopPropagation()}>
+                    <input type="checkbox" aria-label={`Select ${m.name}`} checked={selected.has(m.id)} onChange={() => toggle(m.id)} className="size-4 accent-[var(--color-accent)]" />
+                  </td>
+                )}
                 <td className="px-4 py-2.5">
                   <Link href={`/admin/moves/${m.id}`} className="flex items-center gap-3 font-semibold">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

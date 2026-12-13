@@ -23,12 +23,12 @@ export function StatCard({ value, label }: { value: ReactNode; label: string }) 
   );
 }
 
-export function Table({ head, children, className }: { head: string[]; children: ReactNode; className?: string }) {
+export function Table({ head, children, className }: { head: ReactNode[]; children: ReactNode; className?: string }) {
   return (
     <div className={cx("overflow-x-auto rounded-[12px] border border-border bg-surface", className)}>
       <table className="w-full min-w-[640px] text-left text-[14px]">
         <thead className="bg-surface-2 text-[12px] text-muted">
-          <tr>{head.map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr>
+          <tr>{head.map((h, i) => <th key={i} className="px-4 py-3 font-medium">{h}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-border">{children}</tbody>
       </table>
