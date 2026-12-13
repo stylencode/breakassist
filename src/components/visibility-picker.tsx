@@ -47,12 +47,15 @@ export function VisibilityPicker({
         ))}
       </div>
       {visibility === "everyone" ? (
-        <p className="text-[12px] text-muted">Every signed-in dancer can find it once it&apos;s published.</p>
+        <p className="text-[12px] text-muted">
+          Every signed-in dancer finds it under All available programs once it&apos;s published. People you assign it to
+          {visibleTo.length ? ` (${visibleTo.length} so far)` : ""} also see it under My assigned programs.
+        </p>
       ) : (
         <>
           <p className="text-[12px] text-muted">
-            Only the {visibleTo.length === 1 ? "person" : `${visibleTo.length} people`} ticked below (plus admins and the owner) can see it.
-            Assigning the program to someone adds them here.
+            Only the {visibleTo.length === 1 ? "person" : `${visibleTo.length} people`} ticked below (plus admins and the owner) can see it,
+            under My assigned programs. Assigning the program to someone ticks them here.
           </p>
           <input className={fieldCls} placeholder="Search people" value={q} onChange={(e) => setQ(e.target.value)} disabled={disabled} />
           <div className="max-h-[240px] overflow-y-auto rounded-[10px] border border-border">

@@ -4,13 +4,17 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Card, Chip, cx, Dots, Spinner } from "@/components/ui";
 import { useMoveProgress } from "@/lib/data";
+import { useAuth } from "@/components/auth-provider";
 import { useCollection } from "@/lib/hooks";
-import { MOVE_FAMILIES, type Move } from "@/lib/types";
+import { isStaff, MOVE_FAMILIES, type Move } from "@/lib/types";
 import { mediaKind } from "@/lib/youtube";
 
 
 export default function MovesPage() {
-  const moves = useCollection<Move>("moves", [], "all");
+  const { role } = useAuth();
+  const all = useCollection<Move>("moves", [], "all");
+  // Draft moves are still being reviewed: only coaches and admins see them in the library.
+  const moves = useMemo(() => ({ ...all, data: isStaff(role) ? all.data : all.data.filter((m) => m.status === "published") }), [all, role]);
   const progress = useMoveProgress();
   const [family, setFamily] = useState<string | null>(null);
   const [q, setQ] = useState("");

@@ -14,7 +14,8 @@
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes",
     "test:rules": "firebase emulators:exec --only firestore --project demo-breakassist-rules \"vitest run -c vitest.rules.config.mts\"",
     "test:rules:running": "vitest run -c vitest.rules.config.mts",
-    "deploy:storage-rules": "firebase deploy --only storage"
+    "deploy:storage-rules": "firebase deploy --only storage",
+    "migrate:visibility": "tsx scripts/migrate-visibility.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

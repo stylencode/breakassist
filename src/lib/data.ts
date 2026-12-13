@@ -21,7 +21,9 @@ export function usePublishedPrograms() {
   return useMemo(() => {
     const m = new Map<string, Program>();
     [...open.data, ...shared.data].forEach((p) => m.set(p.id, p));
-    return { data: [...m.values()], loading: open.loading || shared.loading, error: open.error ?? shared.error };
+    // Assigned = shared with this user by name (assigning a program adds the dancer to visibleTo).
+    const assignedIds = new Set(shared.data.map((p) => p.id));
+    return { data: [...m.values()], assignedIds, loading: open.loading || shared.loading, error: open.error ?? shared.error };
   }, [open, shared]);
 }
 

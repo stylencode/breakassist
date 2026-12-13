@@ -86,7 +86,7 @@ export interface Program {
   durationNumber: number;
   durationUnit: DurationUnit;
   published: boolean;
-  /** Missing on older programs: treat as "everyone". */
+  /** Missing counts as hidden from dancers (run npm run migrate:visibility on older data). */
   visibility?: ProgramVisibility;
   /** User ids that can see the program when visibility is "selected". */
   visibleTo?: string[];
@@ -180,5 +180,5 @@ export interface MoveProgress {
 
 /** Mirrors the Firestore rule: may a signed-in user who isn't staff see this program? */
 export function canSeeProgram(p: Pick<Program, "published" | "visibility" | "visibleTo">, uid: string) {
-  return p.published && ((p.visibility ?? "everyone") === "everyone" || (p.visibleTo ?? []).includes(uid));
+  return p.published && (p.visibility === "everyone" || (p.visibleTo ?? []).includes(uid));
 }

@@ -1,30 +1,36 @@
 "use client";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
+import { useAuth } from "@/components/auth-provider";
 import { useState } from "react";
 import { Hero } from "@/components/media";
 import { BackButton, Card, Chip, cx, Dots, Empty, ErrorText, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useMoveProgress } from "@/lib/data";
 import { useCollection, useDoc } from "@/lib/hooks";
-import { MOVE_STATUS_LABEL, type Move, type MoveStatus } from "@/lib/types";
+import { isStaff, MOVE_STATUS_LABEL, type Move, type MoveStatus } from "@/lib/types";
 import { mediaKind } from "@/lib/youtube";
 
 export default function MovePage() {
   const { slug } = useParams<{ slug: string }>();
   const move = useDoc<Move>(`moves/${slug}`);
+  const { role } = useAuth();
+  // A draft move stays reachable from a program step that uses it (?from=step), not from the library.
+  const fromStep = useSearchParams().get("from") === "step";
   const all = useCollection<Move>("moves", [], "all");
   const progress = useMoveProgress();
   const [saving, setSaving] = useState<MoveStatus | null>(null);
   const [error, setError] = useState("");
 
   if (move.loading) return <Spinner className="min-h-dvh items-center" />;
-  if (!move.data) return <div className="p-5"><BackButton href="/moves" /><Empty title="Move not found" /></div>;
+  if (!move.data || (move.data.status !== "published" && !isStaff(role) && !fromStep)) return <div className="p-5"><BackButton href="/moves" /><Empty title="Move not found" /></div>;
   const m = move.data;
   const status = progress.byMove.get(m.id) ?? "not_started";
-  const bySlug = new Map(all.data.map((x) => [x.id, x]));
-  const nameOf = (s: string) => bySlug.get(s)?.name ?? s;
+  const names = new Map(all.data.map((x) => [x.id, x.name]));
+  // Links only to moves this person can open: dancers don't get links to draft moves.
+  const bySlug = new Map(all.data.filter((x) => isStaff(role) || x.status === "published").map((x) => [x.id, x]));
+  const nameOf = (s: string) => names.get(s) ?? s;
 
   async function setStatus(s: MoveStatus) {
     setSaving(s);

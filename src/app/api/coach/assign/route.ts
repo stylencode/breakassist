@@ -16,8 +16,9 @@ export const POST = handler<{ dancerId: string; programId: string }>(async (_req
   if (!program.get("published") && caller.role !== "admin" && program.get("ownerId") !== caller.uid) {
     throw new HttpError(403, "You can only assign published programs or your own.");
   }
-  // A program shared with selected people: assigning it shares it with this dancer too.
-  if (program.get("visibility") === "selected" && !((program.get("visibleTo") as string[] | undefined) ?? []).includes(body.dancerId)) {
+  // Assigning puts the dancer on visibleTo: it shows under "My assigned programs", and a
+  // selected-people program becomes visible to them.
+  if (!((program.get("visibleTo") as string[] | undefined) ?? []).includes(body.dancerId)) {
     await program.ref.update({ visibleTo: FieldValue.arrayUnion(body.dancerId) });
   }
   return startProgram(body.dancerId, body.programId);

@@ -81,7 +81,7 @@ export default function StepPage() {
               {orderedMoves.map((m) => {
                 const ms = moveProgress.byMove.get(m.id) ?? "not_started";
                 return (
-                  <Link key={m.id} href={`/moves/${m.id}`}>
+                  <Link key={m.id} href={`/moves/${m.id}?from=step`}>
                     <Card className="flex items-center gap-4 p-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {m.thumbnailUrl ? <img src={m.thumbnailUrl} alt="" className="size-[52px] rounded-[10px] object-cover" /> : <div className="size-[52px] rounded-[10px] bg-surface-2" />}

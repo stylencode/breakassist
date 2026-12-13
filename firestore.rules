@@ -17,13 +17,14 @@ service cloud.firestore {
     function program(id) { return get(/databases/$(database)/documents/programs/$(id)).data; }
     function ownsProgram(id) { return isStaff() && program(id).ownerId == request.auth.uid; }
     function canEditProgram(id) { return isAdmin() || ownsProgram(id); }
-    // Published, and either open to everyone (also when the field is missing) or shared with this user.
+    // Published, and either open to everyone or shared with this user. A program without the
+    // visibility field counts as hidden: defaulting it to 'everyone' let broad queries through.
     function validVisibility(d) {
       return d.get('visibility', 'everyone') in ['everyone', 'selected'] && d.get('visibleTo', []) is list;
     }
     function visibleToMe(p) {
       return p.published == true
-        && (p.get('visibility', 'everyone') == 'everyone' || request.auth.uid in p.get('visibleTo', []));
+        && (p.get('visibility', 'selected') == 'everyone' || request.auth.uid in p.get('visibleTo', []));
     }
 
     match /users/{uid} {
