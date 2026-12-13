@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// Roles live in the custom claim `role` (set server-side by /api/session and
+// /api/admin/users/role) and are mirrored on users/{uid}.role for listing.
+// Progress, practice logs, coach links and roles are written only by the server
+// (Admin SDK bypasses these rules), so dancers can't fake progress.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function role() { return signedIn() ? request.auth.token.get('role', 'dancer') : null; }
+    function isAdmin() { return role() == 'admin'; }
+    function isStaff() { return role() == 'coach' || role() == 'admin'; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function coachOf(uid) {
+      return signedIn() && get(/databases/$(database)/documents/users/$(uid)).data.get('coachId', null) == request.auth.uid;
+    }
+    function program(id) { return get(/databases/$(database)/documents/programs/$(id)).data; }
+    function ownsProgram(id) { return isStaff() && program(id).ownerId == request.auth.uid; }
+    function canEditProgram(id) { return isAdmin() || ownsProgram(id); }
+
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isAdmin() || (isStaff() && resource.data.get('coachId', null) == request.auth.uid);
+      // Profile fields only. Role, coach link and progress pointers are server-written.
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname', 'avatarUrl', 'updatedAt'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() > 0
+        && request.resource.data.nickname.size() <= 40;
+
+      match /{sub}/{docId} {
+        allow read: if sub in ['stepProgress', 'practiceLogs', 'moveProgress']
+          && (isSelf(uid) || isAdmin() || (isStaff() && coachOf(uid)));
+        allow write: if false;
+      }
+    }
+
+    match /inviteCodes/{code} {
+      allow read, write: if false; // server only
+    }
+
+    match /programs/{programId} {
+      allow read: if signedIn() && (resource.data.published == true || isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid));
+      allow create: if isStaff() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == request.auth.uid);
+      allow delete: if isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid);
+
+      match /steps/{stepId} {
+        allow read: if signedIn() && (program(programId).published == true || canEditProgram(programId));
+        allow write: if canEditProgram(programId);
+      }
+    }
+
+    match /moves/{moveId} {
+      // The whole library is visible to signed-in users; status is an editorial flag.
+      allow read: if signedIn();
+      allow create: if isAdmin() || (isStaff() && request.resource.data.ownerId == request.auth.uid);
+      allow update: if isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == request.auth.uid);
+      allow delete: if isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid);
+    }
+  }
+}

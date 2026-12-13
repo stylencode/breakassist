@@ -1,0 +1,46 @@
+{
+  "name": "breakassist",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "emulators": "firebase emulators:start --only auth,firestore,storage --project demo-breakassist",
+    "seed:moves": "tsx scripts/seed-moves.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes,storage",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-breakassist-rules \"vitest run -c vitest.rules.config.mts\"",
+    "test:rules:running": "vitest run -c vitest.rules.config.mts"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "firebase": "^13.5.0",
+    "firebase-admin": "^14.6.0",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^1.91.0",
+    "next": "^16.5.1",
+    "papaparse": "^5.7.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/papaparse": "^5.5.2",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "firebase-tools": "^15.39.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

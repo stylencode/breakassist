@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* BreakAssist tokens, from the Figma variable collection "BreakAssist (light · mono + orange)".
+   Flat: no gradients, no shadows. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: #fafaf9;
+  --color-surface: #ffffff;
+  --color-surface-2: #efefed;
+  --color-border: #e4e4e1;
+  --color-text: #111111;
+  --color-muted: #6b6b68;
+  --color-accent: #111111;
+  --color-on-accent: #ffffff;
+  --color-fire: #ff5f00;
+  --color-fire-soft: #ffe9dc;
+  --color-fire-text: #e5520a;
+  --color-sun: #fce8b2;
+  --color-info: #8a6200;
+  --color-success: #1f9d55;
+  --color-success-soft: #e7f5ee;
+  --color-danger: #e5484d;
+  --color-track: #ebebe8;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+/* Hide scrollbars on horizontal chip rows. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.pt-safe { padding-top: env(safe-area-inset-top); }
