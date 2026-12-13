@@ -11,6 +11,7 @@
     "emulators": "firebase emulators:start --only auth,firestore,storage --project demo-breakassist",
     "seed:moves": "tsx scripts/seed-moves.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
+    "migrate:visibility": "tsx scripts/backfill-visibility.ts",
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes",
     "test:rules": "firebase emulators:exec --only firestore --project demo-breakassist-rules \"vitest run -c vitest.rules.config.mts\"",
     "test:rules:running": "vitest run -c vitest.rules.config.mts",

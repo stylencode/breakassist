@@ -1,9 +1,9 @@
 "use client";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { PageHeader, StatCard, Table } from "@/components/admin-ui";
 import { Button, Chip, DifficultyChip, Empty, Spinner } from "@/components/ui";
@@ -20,6 +20,15 @@ export default function AdminPrograms() {
   const moves = useCollection<Move>("moves", [], "all");
   const [creating, setCreating] = useState(false);
 
+  // Programs made before the Visibility setting have no field yet; mark them visible to everyone
+  // so they keep showing in dancers' "All available programs".
+  useEffect(() => {
+    if (role !== "admin") return;
+    programs.data.filter((p) => !p.visibility).forEach((p) => {
+      updateDoc(doc(db, "programs", p.id), { visibility: "everyone" }).catch(() => {});
+    });
+  }, [programs.data, role]);
+
   async function create() {
     setCreating(true);
     const ref = await addDoc(collection(db, "programs"), {
@@ -31,6 +40,7 @@ export default function AdminPrograms() {
       durationNumber: 8,
       durationUnit: "weeks",
       published: false,
+      visibility: "everyone",
       ownerId: user!.uid,
       ownerName: profile?.nickname ?? "",
       stepCount: 0,
@@ -69,7 +79,7 @@ export default function AdminPrograms() {
               <td className="px-4 py-3 text-muted">{p.stepCount ?? 0}</td>
               <td className="px-4 py-3 text-muted">{p.ownerId === user?.uid ? "You" : p.ownerName}</td>
               <td className="px-4 py-3 text-muted">{enrolled(p.id)}</td>
-              <td className="px-4 py-3">{p.published ? <Chip tone="success">Published</Chip> : <Chip>Draft</Chip>}</td>
+              <td className="px-4 py-3">{p.published ? <Chip tone="success">Published</Chip> : <Chip>Draft</Chip>}{p.visibility === "specific" && <Chip className="ml-1.5">Specific dancers</Chip>}</td>
             </tr>
           ))}
         </Table>

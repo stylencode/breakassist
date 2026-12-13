@@ -68,10 +68,15 @@ export interface UserProfile {
   coachJoinedAt?: Ts;
   currentProgramId?: string | null;
   currentStepId?: string | null;
+  /** Programs a coach or admin assigned. Server-written; shown first and readable even as drafts. */
+  assignedProgramIds?: string[];
   inviteCode?: string | null;
   createdAt?: Ts;
   updatedAt?: Ts;
 }
+
+export type ProgramVisibility = "everyone" | "specific";
+export const VISIBILITY_LABEL: Record<ProgramVisibility, string> = { everyone: "Everyone", specific: "Specific dancers" };
 
 export interface Program {
   id: string;
@@ -83,6 +88,8 @@ export interface Program {
   durationNumber: number;
   durationUnit: DurationUnit;
   published: boolean;
+  /** everyone: listed for all dancers once published. specific: only dancers it's assigned to. Missing = everyone. */
+  visibility?: ProgramVisibility;
   ownerId: string;
   ownerName?: string;
   stepCount: number;

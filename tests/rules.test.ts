@@ -23,6 +23,9 @@ beforeAll(async () => {
     await setDoc(doc(db, "programs/p1/steps/s1"), { name: "s1", order: 1 });
     await setDoc(doc(db, "programs/draft"), { title: "Draft", published: false, ownerId: "coach" });
     await setDoc(doc(db, "programs/draft/steps/s1"), { name: "s1", order: 1 });
+    await setDoc(doc(db, "programs/private"), { title: "Private", published: true, visibility: "specific", ownerId: "coach" });
+    await setDoc(doc(db, "programs/private/steps/s1"), { name: "s1", order: 1 });
+    await setDoc(doc(db, "users/picked"), { nickname: "picked", role: "dancer", assignedProgramIds: ["private", "draft"] });
     await setDoc(doc(db, "moves/windmill"), { name: "Windmill", ownerId: null });
   });
 });
@@ -91,5 +94,25 @@ describe("moves and invite codes", () => {
   });
   it("invite codes are server-only", async () => {
     await assertFails(getDoc(doc(as("coach", "coach"), "inviteCodes/BRK-AAAA")));
+  });
+});
+
+describe("program visibility", () => {
+  it("specific programs are hidden from dancers who aren't assigned", async () => {
+    const db = as("other", "dancer");
+    await assertFails(getDoc(doc(db, "programs/private")));
+    await assertFails(getDoc(doc(db, "programs/private/steps/s1")));
+    await assertSucceeds(getDocs(query(collection(db, "programs"), where("published", "==", true), where("visibility", "==", "everyone"))));
+  });
+  it("assigned dancers can open them, drafts included", async () => {
+    const db = as("picked", "dancer");
+    await assertSucceeds(getDoc(doc(db, "programs/private")));
+    await assertSucceeds(getDoc(doc(db, "programs/private/steps/s1")));
+    await assertSucceeds(getDoc(doc(db, "programs/draft")));
+    await assertSucceeds(getDoc(doc(db, "programs/draft/steps/s1")));
+  });
+  it("assigned dancers cannot change their own assignments", async () => {
+    const db = as("picked", "dancer");
+    await assertFails(updateDoc(doc(db, "users/picked"), { assignedProgramIds: ["p1", "private", "x"] }));
   });
 });

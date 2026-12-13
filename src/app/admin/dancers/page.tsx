@@ -17,7 +17,7 @@ export default function Dancers() {
   const router = useRouter();
   const { user, role } = useAuth();
   const people = useMyDancers();
-  const programs = useCollection<Program>("programs", [where("published", "==", true)], "published");
+  const programs = useCollection<Program>("programs", [where("published", "==", true), where("visibility", "==", "everyone")], "published");
   const [code, setCode] = useState<string | null>(null);
   const [qr, setQr] = useState("");
   const [busy, setBusy] = useState(false);

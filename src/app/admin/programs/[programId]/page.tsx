@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { Field, fieldCls, PageHeader } from "@/components/admin-ui";
 import { MovePicker } from "@/components/move-picker";
+import { ProgramAccess } from "@/components/program-access";
 import { Button, Card, Chip, cx, Empty, ErrorText, Spinner } from "@/components/ui";
 import { useEditablePrograms } from "@/lib/admin-data";
 import { usePublishedPrograms, useSteps } from "@/lib/data";
@@ -18,6 +19,7 @@ import { formatDay, useCollection, useDoc } from "@/lib/hooks";
 import {
   DIFFICULTIES, DIFFICULTY_LABEL, DURATION_UNITS, FOCUS_LABEL, FOCUSES, UNLOCK_RULE_LABEL,
   type Move, type Program, type Step, type UnlockRule,
+  type ProgramVisibility,
 } from "@/lib/types";
 
 export default function ProgramEditor() {
@@ -130,6 +132,7 @@ export default function ProgramEditor() {
       {!canEdit && <p className="mb-4 rounded-[10px] bg-surface-2 px-4 py-3 text-[13px] text-muted">This program belongs to {p.ownerName}. Only they or an admin can edit it.</p>}
       <ErrorText>{error}</ErrorText>
       <div className="grid gap-5 xl:grid-cols-[380px_1fr]">
+        <div className="flex flex-col gap-5">
         <Card className="h-fit p-5">
           <div className="font-semibold">Details</div>
           <label className={cx("mt-4 flex h-[140px] items-center justify-center overflow-hidden rounded-[10px] bg-surface-2 text-[13px] text-muted", canEdit && "cursor-pointer")}>
@@ -156,6 +159,12 @@ export default function ProgramEditor() {
               </Field>
             </div>
             <Field label="Description"><textarea rows={4} className={fieldCls} value={draft.description} onChange={(e) => set("description", e.target.value)} /></Field>
+            <Field label="Visible to">
+              <select className={fieldCls} value={draft.visibility ?? "everyone"} onChange={(e) => set("visibility", e.target.value as ProgramVisibility)}>
+                <option value="everyone">Everyone</option>
+                <option value="specific">Specific dancers only</option>
+              </select>
+            </Field>
             {canEdit && (
               <div className="flex items-center justify-between pt-1">
                 <Button size="sm" onClick={() => save()} loading={saving} disabled={!dirty}>Save details</Button>
@@ -164,6 +173,8 @@ export default function ProgramEditor() {
             )}
           </fieldset>
         </Card>
+          {canEdit && <ProgramAccess programId={p.id} specific={(p.visibility ?? "everyone") === "specific"} />}
+        </div>
 
         <Card className="h-fit p-5">
           <div className="mb-4 flex items-center justify-between">

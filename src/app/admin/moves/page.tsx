@@ -85,7 +85,7 @@ export default function AdminMoves() {
     <>
       <PageHeader
         title="Moves"
-        subtitle="The move library every program step pulls from. Dancers only see Published moves in their Moves tab."
+        subtitle="The move library every program step pulls from. Only Published moves show in the app's Moves tab."
         actions={
           <>
             {role === "admin" && (
