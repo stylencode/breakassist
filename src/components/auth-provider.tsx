@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setState((s) => ({ ...s, loading: true, user }));
       let error: string | null = null;
       try {
-        const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("The server didn't answer in time.")), 20000));
+        const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("The server didn't answer in time.")), 12000));
         const res = await Promise.race([api<{ role: Role; refresh: boolean }>("/api/session", { nickname: pendingNickname }), timeout]);
         pendingNickname = undefined;
         if (res.refresh) await user.getIdToken(true);
@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // If Firestore never answers (e.g. the database wasn't created), stop spinning after 15s.
       const stall = setTimeout(
         () => setState((s) => (s.loading ? { ...s, loading: false, error: error ?? "Couldn't reach the database. Check that Firestore is created in the Firebase console." } : s)),
-        15000,
+        10000,
       );
       unsubProfile.current = onSnapshot(
         doc(db, "users", user.uid),
