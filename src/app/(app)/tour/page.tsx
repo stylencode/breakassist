@@ -142,7 +142,7 @@ const SLIDES: { kicker: string; title: string; body: string; cta: string; panel:
     illo: (
       <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/cypher-dark.jpg" alt="" className="absolute inset-0 size-full object-cover object-[52%_40%]" aria-hidden />
+        <img src="/images/cypher-dark.jpg" alt="" className="absolute inset-0 size-full object-cover object-[50%_45%]" aria-hidden />
         <span className="absolute inset-0 bg-gradient-to-b from-transparent via-black/25 to-black/90" aria-hidden />
         <AppMark size={72} className="relative ring-1 ring-white/15 shadow-[0_14px_40px_-10px_rgba(255,95,0,0.6)]" />
         <div className="relative text-[28px] font-extrabold leading-none tracking-[-0.03em] text-white">BreakAssist</div>

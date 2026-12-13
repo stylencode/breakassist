@@ -24,7 +24,7 @@ export function Splash({ message }: { message?: string }) {
       <picture className="absolute inset-0" aria-hidden>
         <source media="(min-aspect-ratio: 1/1)" srcSet="/images/cypher-dark.jpg" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/cypher-dark-tall.jpg" alt="" className="size-full object-cover object-[50%_35%]" />
+        <img src="/images/cypher-dark-tall.jpg" alt="" className="size-full object-cover object-[64%_40%]" />
       </picture>
       <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/90" aria-hidden />
       <div className="relative flex flex-col items-center gap-5">
