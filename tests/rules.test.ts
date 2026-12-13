@@ -19,7 +19,7 @@ beforeAll(async () => {
     await setDoc(doc(db, "users/other"), { nickname: "lu", role: "dancer", coachId: null });
     await setDoc(doc(db, "users/coach"), { nickname: "dana", role: "coach" });
     await setDoc(doc(db, "users/dancer/stepProgress/s1"), { programId: "p1", status: "in_progress", practiceCount: 1 });
-    await setDoc(doc(db, "programs/p1"), { title: "101", published: true, ownerId: "admin" });
+    await setDoc(doc(db, "programs/p1"), { title: "101", published: true, visibility: "everyone", ownerId: "admin" });
     await setDoc(doc(db, "programs/p1/steps/s1"), { name: "s1", order: 1 });
     await setDoc(doc(db, "programs/draft"), { title: "Draft", published: false, ownerId: "coach" });
     await setDoc(doc(db, "programs/draft/steps/s1"), { name: "s1", order: 1 });
@@ -103,6 +103,8 @@ describe("program visibility", () => {
     await assertFails(getDoc(doc(db, "programs/private")));
     await assertFails(getDoc(doc(db, "programs/private/steps/s1")));
     await assertSucceeds(getDocs(query(collection(db, "programs"), where("published", "==", true), where("visibility", "==", "everyone"))));
+    const broad = await getDocs(query(collection(db, "programs"), where("published", "==", true))).catch(() => null);
+    if (broad && broad.docs.some((d) => d.id === "private")) throw new Error("LEAK " + broad.docs.map((d) => d.id).join(","));
   });
   it("assigned dancers can open them, drafts included", async () => {
     const db = as("picked", "dancer");

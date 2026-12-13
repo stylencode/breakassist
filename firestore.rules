@@ -43,13 +43,13 @@ service cloud.firestore {
     }
 
     match /programs/{programId} {
-      allow read: if signedIn() && ((resource.data.published == true && resource.data.get('visibility', 'everyone') == 'everyone') || isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid) || assignedTo(programId));
+      allow read: if signedIn() && ((resource.data.published == true && resource.data.get('visibility', 'specific') == 'everyone') || isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid) || assignedTo(programId));
       allow create: if isStaff() && request.resource.data.ownerId == request.auth.uid;
       allow update: if isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == request.auth.uid);
       allow delete: if isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid);
 
       match /steps/{stepId} {
-        allow read: if signedIn() && ((program(programId).published == true && program(programId).get('visibility', 'everyone') == 'everyone') || canEditProgram(programId) || assignedTo(programId));
+        allow read: if signedIn() && ((program(programId).published == true && program(programId).get('visibility', 'specific') == 'everyone') || canEditProgram(programId) || assignedTo(programId));
         allow write: if canEditProgram(programId);
       }
     }

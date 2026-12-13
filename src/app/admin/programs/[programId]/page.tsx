@@ -173,7 +173,6 @@ export default function ProgramEditor() {
             )}
           </fieldset>
         </Card>
-          {canEdit && <ProgramAccess programId={p.id} specific={(p.visibility ?? "everyone") === "specific"} />}
         </div>
 
         <Card className="h-fit p-5">
@@ -204,6 +203,11 @@ export default function ProgramEditor() {
           )}
         </Card>
       </div>
+      {canEdit && (
+        <div className="mt-5">
+          <ProgramAccess programId={p.id} specific={(p.visibility ?? "everyone") === "specific"} />
+        </div>
+      )}
     </>
   );
 }
