@@ -73,6 +73,9 @@ export interface UserProfile {
   updatedAt?: Ts;
 }
 
+/** Who can find a published program: every signed-in user, or only the people in visibleTo. */
+export type ProgramVisibility = "everyone" | "selected";
+
 export interface Program {
   id: string;
   title: string;
@@ -83,6 +86,10 @@ export interface Program {
   durationNumber: number;
   durationUnit: DurationUnit;
   published: boolean;
+  /** Missing on older programs: treat as "everyone". */
+  visibility?: ProgramVisibility;
+  /** User ids that can see the program when visibility is "selected". */
+  visibleTo?: string[];
   ownerId: string;
   ownerName?: string;
   stepCount: number;
@@ -169,4 +176,9 @@ export interface MoveProgress {
   id: string; // = moveId
   status: MoveStatus;
   updatedAt?: Ts;
+}
+
+/** Mirrors the Firestore rule: may a signed-in user who isn't staff see this program? */
+export function canSeeProgram(p: Pick<Program, "published" | "visibility" | "visibleTo">, uid: string) {
+  return p.published && ((p.visibility ?? "everyone") === "everyone" || (p.visibleTo ?? []).includes(uid));
 }

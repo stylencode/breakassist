@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { Field, fieldCls, PageHeader } from "@/components/admin-ui";
 import { MovePicker } from "@/components/move-picker";
+import { VisibilityPicker } from "@/components/visibility-picker";
 import { Button, Card, Chip, cx, Empty, ErrorText, Spinner } from "@/components/ui";
 import { useEditablePrograms } from "@/lib/admin-data";
 import { usePublishedPrograms, useSteps } from "@/lib/data";
@@ -46,7 +47,13 @@ export default function ProgramEditor() {
     setError("");
     try {
       const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = { ...draft!, ...extra };
-      await updateDoc(doc(db, "programs", p.id), { ...rest, stepCount: steps.data.length, updatedAt: serverTimestamp() });
+      await updateDoc(doc(db, "programs", p.id), {
+        ...rest,
+        visibility: rest.visibility ?? "everyone",
+        visibleTo: rest.visibleTo ?? [],
+        stepCount: steps.data.length,
+        updatedAt: serverTimestamp(),
+      });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -156,6 +163,12 @@ export default function ProgramEditor() {
               </Field>
             </div>
             <Field label="Description"><textarea rows={4} className={fieldCls} value={draft.description} onChange={(e) => set("description", e.target.value)} /></Field>
+            <VisibilityPicker
+              visibility={draft.visibility ?? "everyone"}
+              visibleTo={draft.visibleTo ?? []}
+              onChange={(visibility, visibleTo) => setDraft((d) => d && { ...d, visibility, visibleTo })}
+              disabled={!canEdit}
+            />
             {canEdit && (
               <div className="flex items-center justify-between pt-1">
                 <Button size="sm" onClick={() => save()} loading={saving} disabled={!dirty}>Save details</Button>

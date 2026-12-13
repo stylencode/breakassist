@@ -66,6 +66,8 @@ async function main() {
       coverUrl: null,
       durationUnit: "weeks",
       published,
+      visibility: "everyone",
+      visibleTo: [],
       ownerId: owner.uid,
       ownerName,
       stepCount: steps.length,

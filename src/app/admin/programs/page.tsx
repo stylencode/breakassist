@@ -31,6 +31,8 @@ export default function AdminPrograms() {
       durationNumber: 8,
       durationUnit: "weeks",
       published: false,
+      visibility: "everyone",
+      visibleTo: [],
       ownerId: user!.uid,
       ownerName: profile?.nickname ?? "",
       stepCount: 0,
@@ -69,7 +71,12 @@ export default function AdminPrograms() {
               <td className="px-4 py-3 text-muted">{p.stepCount ?? 0}</td>
               <td className="px-4 py-3 text-muted">{p.ownerId === user?.uid ? "You" : p.ownerName}</td>
               <td className="px-4 py-3 text-muted">{enrolled(p.id)}</td>
-              <td className="px-4 py-3">{p.published ? <Chip tone="success">Published</Chip> : <Chip>Draft</Chip>}</td>
+              <td className="px-4 py-3">
+                <div className="flex flex-wrap gap-1">
+                  {p.published ? <Chip tone="success">Published</Chip> : <Chip>Draft</Chip>}
+                  {p.visibility === "selected" && <Chip>{(p.visibleTo ?? []).length} {(p.visibleTo ?? []).length === 1 ? "person" : "people"}</Chip>}
+                </div>
+              </td>
             </tr>
           ))}
         </Table>

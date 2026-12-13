@@ -6,10 +6,9 @@ import { useAuth } from "@/components/auth-provider";
 import { Banner, PageHeader, Table } from "@/components/admin-ui";
 import { Avatar, Button, Card, Chip, Empty, Spinner } from "@/components/ui";
 import { useMyDancers } from "@/lib/admin-data";
+import { usePublishedPrograms } from "@/lib/data";
 import { api } from "@/lib/api";
-import { formatDay, useCollection } from "@/lib/hooks";
-import type { Program } from "@/lib/types";
-import { where } from "firebase/firestore";
+import { formatDay } from "@/lib/hooks";
 
 const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL || (typeof window !== "undefined" ? window.location.origin : "")).replace(/\/$/, "");
 
@@ -17,7 +16,7 @@ export default function Dancers() {
   const router = useRouter();
   const { user, role } = useAuth();
   const people = useMyDancers();
-  const programs = useCollection<Program>("programs", [where("published", "==", true)], "published");
+  const programs = usePublishedPrograms();
   const [code, setCode] = useState<string | null>(null);
   const [qr, setQr] = useState("");
   const [busy, setBusy] = useState(false);

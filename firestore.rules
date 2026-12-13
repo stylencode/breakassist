@@ -17,6 +17,14 @@ service cloud.firestore {
     function program(id) { return get(/databases/$(database)/documents/programs/$(id)).data; }
     function ownsProgram(id) { return isStaff() && program(id).ownerId == request.auth.uid; }
     function canEditProgram(id) { return isAdmin() || ownsProgram(id); }
+    // Published, and either open to everyone (also when the field is missing) or shared with this user.
+    function validVisibility(d) {
+      return d.get('visibility', 'everyone') in ['everyone', 'selected'] && d.get('visibleTo', []) is list;
+    }
+    function visibleToMe(p) {
+      return p.published == true
+        && (p.get('visibility', 'everyone') == 'everyone' || request.auth.uid in p.get('visibleTo', []));
+    }
 
     match /users/{uid} {
       allow read: if isSelf(uid) || isAdmin() || (isStaff() && resource.data.get('coachId', null) == request.auth.uid);
@@ -39,13 +47,14 @@ service cloud.firestore {
     }
 
     match /programs/{programId} {
-      allow read: if signedIn() && (resource.data.published == true || isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid));
-      allow create: if isStaff() && request.resource.data.ownerId == request.auth.uid;
-      allow update: if isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == request.auth.uid);
+      allow read: if signedIn() && (visibleToMe(resource.data) || isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid));
+      allow create: if isStaff() && request.resource.data.ownerId == request.auth.uid && validVisibility(request.resource.data);
+      allow update: if (isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == request.auth.uid))
+        && validVisibility(request.resource.data);
       allow delete: if isAdmin() || (isStaff() && resource.data.ownerId == request.auth.uid);
 
       match /steps/{stepId} {
-        allow read: if signedIn() && (program(programId).published == true || canEditProgram(programId));
+        allow read: if signedIn() && (visibleToMe(program(programId)) || canEditProgram(programId));
         allow write: if canEditProgram(programId);
       }
     }

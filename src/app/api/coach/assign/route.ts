@@ -1,3 +1,4 @@
+import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin";
 import { handler, HttpError, requireRole } from "@/lib/server/auth";
 import { startProgram } from "@/lib/server/progress";
@@ -14,6 +15,10 @@ export const POST = handler<{ dancerId: string; programId: string }>(async (_req
   if (!program.exists) throw new HttpError(404, "Program not found.");
   if (!program.get("published") && caller.role !== "admin" && program.get("ownerId") !== caller.uid) {
     throw new HttpError(403, "You can only assign published programs or your own.");
+  }
+  // A program shared with selected people: assigning it shares it with this dancer too.
+  if (program.get("visibility") === "selected" && !((program.get("visibleTo") as string[] | undefined) ?? []).includes(body.dancerId)) {
+    await program.ref.update({ visibleTo: FieldValue.arrayUnion(body.dancerId) });
   }
   return startProgram(body.dancerId, body.programId);
 });

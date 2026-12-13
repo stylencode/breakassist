@@ -5,8 +5,24 @@ import { useAuth } from "@/components/auth-provider";
 import { useCollection } from "@/lib/hooks";
 import type { MoveProgress, PracticeLog, Program, Step, StepProgress } from "@/lib/types";
 
+/**
+ * Published programs this user may see: the ones open to everyone, plus the ones shared with them.
+ * Two queries, because Firestore rules only allow queries that can't return a hidden program.
+ */
 export function usePublishedPrograms() {
-  return useCollection<Program>("programs", [where("published", "==", true)], "published");
+  const { user } = useAuth();
+  const uid = user?.uid;
+  const open = useCollection<Program>(uid ? "programs" : null, [where("published", "==", true), where("visibility", "==", "everyone")], "published-everyone");
+  const shared = useCollection<Program>(
+    uid ? "programs" : null,
+    [where("published", "==", true), where("visibleTo", "array-contains", uid ?? "-")],
+    `published-shared-${uid}`,
+  );
+  return useMemo(() => {
+    const m = new Map<string, Program>();
+    [...open.data, ...shared.data].forEach((p) => m.set(p.id, p));
+    return { data: [...m.values()], loading: open.loading || shared.loading, error: open.error ?? shared.error };
+  }, [open, shared]);
 }
 
 export function useSteps(programId: string | null | undefined) {
