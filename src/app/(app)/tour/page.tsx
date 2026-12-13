@@ -138,12 +138,14 @@ const SLIDES: { kicker: string; title: string; body: string; cta: string; panel:
     title: "Your breaking curriculum, in your pocket",
     body: "BreakAssist walks you from your first toprock to your first freeze. Here's how it works, in five quick screens.",
     cta: "Show me around",
-    panel: "bg-accent items-center justify-center gap-[18px]",
+    panel: "bg-[#070707] items-center justify-end gap-3.5 pb-7",
     illo: (
       <>
-        <span className="absolute left-1/2 top-[60px] size-[220px] -translate-x-1/2 rounded-full bg-fire/35 blur-[60px]" aria-hidden />
-        <AppMark size={108} className="relative" />
-        <div className="relative text-[30px] font-extrabold tracking-[-0.03em] text-on-accent">BreakAssist</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/cypher-dark.jpg" alt="" className="absolute inset-0 size-full object-cover object-[52%_40%]" aria-hidden />
+        <span className="absolute inset-0 bg-gradient-to-b from-transparent via-black/25 to-black/90" aria-hidden />
+        <AppMark size={72} className="relative ring-1 ring-white/15 shadow-[0_14px_40px_-10px_rgba(255,95,0,0.6)]" />
+        <div className="relative text-[28px] font-extrabold leading-none tracking-[-0.03em] text-white">BreakAssist</div>
         <div className="relative flex gap-1.5">
           {["Train", "Log", "Level up"].map((w) => <Pill key={w} className="bg-fire text-white">{w}</Pill>)}
         </div>

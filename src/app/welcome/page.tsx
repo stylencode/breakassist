@@ -148,8 +148,8 @@ export default function Welcome() {
       <section className="relative">
         <div className="absolute inset-0 -z-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/cypher-hero.jpg" alt="" className="size-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-bg" />
+          <img src="/images/cypher-dark.jpg" alt="" className="size-full object-cover object-[50%_40%]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/45 to-bg" />
         </div>
         <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-12 px-5 pb-16 pt-14 md:flex-row md:justify-between md:pb-24 md:pt-24">
           <div className="max-w-xl text-center text-white md:text-left">
