@@ -17,12 +17,16 @@ export function WeekStrip({ logTimes }: { logTimes: number[] }) {
   const practised = new Set(logTimes.map(startOfDay));
   const count = days.filter((d) => practised.has(d)).length;
   return (
-    <Card className="mt-4 p-4">
-      <div className="flex items-center justify-between">
-        <div className="text-[15px] font-bold">This week</div>
-        <div className="text-[13px] text-muted">{count ? `${count} of 7 days` : "No sessions yet"}</div>
+    <section className="mt-6">
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <div>
+          <h3 className="text-[17px] font-bold">Practice days this week</h3>
+          <p className="text-[13px] text-muted">A 🔥 for every day you log a session</p>
+        </div>
+        <Chip tone={count ? "fire" : "neutral"} className="h-7 shrink-0 text-[13px]">{count} of 7 days</Chip>
       </div>
-      <div className="mt-3 grid grid-cols-7 gap-1.5 text-center">
+      <Card className="p-4">
+      <div className="grid grid-cols-7 gap-1.5 text-center">
         {days.map((d) => {
           const done = practised.has(d);
           const isToday = d === today;
@@ -44,7 +48,8 @@ export function WeekStrip({ logTimes }: { logTimes: number[] }) {
           );
         })}
       </div>
-    </Card>
+      </Card>
+    </section>
   );
 }
 
