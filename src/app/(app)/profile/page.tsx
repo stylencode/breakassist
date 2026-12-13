@@ -98,6 +98,7 @@ export default function ProfilePage() {
         <Row label="Sign-in" value={PROVIDER_LABEL[profile.signInProvider ?? ""] ?? "Email"} />
         <Row label="Coach" value={profile.coachId ? profile.coachName ?? "Linked" : "Join a coach"} href="/profile/coach" />
         {isStaff(role) && <Row label={role === "admin" ? "Admin area" : "Coach area"} value="Open" href="/admin" strong />}
+        <Row label="How BreakAssist works" value="Take the tour" href="/tour" />
       </Card>
       <ErrorText>{error}</ErrorText>
       {user.providerData[0]?.providerId === "password" && !user.emailVerified && (

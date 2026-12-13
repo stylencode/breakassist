@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { hasSeenTour } from "@/lib/tour";
 import { useAuth } from "@/components/auth-provider";
 import { LogSheet } from "@/components/log-sheet";
 import { Avatar, Button, ButtonLink, Card, Chip, DifficultyChip, FocusChip, Ring, Spinner, StepRow } from "@/components/ui";
@@ -20,6 +22,9 @@ export default function HomePage() {
   const logs = usePracticeLogs();
   const moveProgress = useMoveProgress();
   const [logOpen, setLogOpen] = useState(false);
+  const router = useRouter();
+  // First visit on this device: show the app tour once. It can be replayed from Profile.
+  useEffect(() => { if (!hasSeenTour()) router.replace("/tour"); }, [router]);
   const assigned = useProgramsByIds(profile?.assignedProgramIds ?? []);
   const available = usePublishedPrograms();
   const moves = useCollection<Move>("moves", [where("status", "==", "published")], "published-moves");
