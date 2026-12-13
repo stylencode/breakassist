@@ -12,6 +12,6 @@ export async function api<T = unknown>(path: string, body?: unknown, method = bo
     body: method === "GET" ? undefined : JSON.stringify(body ?? {}),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? "Something went wrong. Try again.");
+  if (!res.ok) throw new Error([data.error ?? `Request failed (${res.status}).`, data.detail].filter(Boolean).join(" "));
   return data as T;
 }

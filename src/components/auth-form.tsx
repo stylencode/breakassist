@@ -1,6 +1,6 @@
 "use client";
 import {
-  createUserWithEmailAndPassword, GoogleAuthProvider, sendEmailVerification, signInWithEmailAndPassword, signInWithPopup,
+  createUserWithEmailAndPassword, GoogleAuthProvider, sendEmailVerification, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect,
   updateProfile,
 } from "firebase/auth";
 import Link from "next/link";
@@ -23,6 +23,8 @@ function friendly(e: unknown): string {
   if (code.includes("invalid-email")) return "That email doesn't look right.";
   if (code.includes("popup-closed")) return "";
   if (code.includes("too-many-requests")) return "Too many tries. Wait a minute and try again.";
+  if (code.includes("unauthorized-domain")) return "This domain isn't allowed to sign in yet. Add it in Firebase → Authentication → Settings → Authorized domains.";
+  if (code.includes("operation-not-allowed")) return "This sign-in method is turned off. Enable it in Firebase → Authentication → Sign-in method.";
   return (e as Error).message ?? "Something went wrong.";
 }
 
@@ -58,12 +60,28 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
     if (!authLoading && user) router.replace(next);
   }, [authLoading, user, next, router]);
 
+  // Signed in but still setting up the account: show progress instead of a form that seems to do nothing.
+  if (user && authLoading) {
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-3 px-5 text-center">
+        <Wordmark className="text-[40px]" />
+        <p className="text-[15px] text-muted">Signing you in…</p>
+      </main>
+    );
+  }
+
   async function google() {
     setError("");
     setBusy("google");
     try {
       await signInWithPopup(auth, new GoogleAuthProvider());
     } catch (e) {
+      const code = (e as { code?: string }).code ?? "";
+      // Installed PWAs and some mobile browsers block popups: fall back to a full-page redirect.
+      if (code.includes("popup-blocked") || code.includes("operation-not-supported")) {
+        await signInWithRedirect(auth, new GoogleAuthProvider());
+        return;
+      }
       setError(friendly(e));
     } finally {
       setBusy(null);
